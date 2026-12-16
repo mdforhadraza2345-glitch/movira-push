@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOVIRA নোটিফিকেশন</title>
+<body style="font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:40px">
+<h2>MOVIRA</h2><button id="b" style="font-size:18px;padding:14px 22px">🔔 নোটিফিকেশন চালু করুন</button><p id="s"></p>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script>
+var VAPID = 'BFnJUdQs_SYowCjarPCfZXolv6H3v7w6kaufw-kVkilOiTWhLbA7CM-auHiwZkQNNluJbFQwd6obA6YFl16fgPE';
+firebase.initializeApp({apiKey:'AIzaSyCVBub5fyfZgMDkQFnS4_iAwKKWoaokx4g',projectId:'movira-15cc6',appId:'1:806704655063:web:1296599103e83a5b261e92',messagingSenderId:'806704655063'});
+var uid = location.hash.slice(1), s = document.getElementById('s');
+document.getElementById('b').onclick = async function(){
+  try {
+    if (!uid) throw new Error('MOVIRA সাইটের 🔔 থেকে এই পেজে আসুন');
+    if (await Notification.requestPermission() !== 'granted') throw new Error('অনুমতি দেওয়া হয়নি');
+    var reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
+    await navigator.serviceWorker.ready;
+    var t = await firebase.messaging().getToken({vapidKey:VAPID, serviceWorkerRegistration:reg});
+    await firebase.firestore().doc('pushTokens/' + t).set({uid:uid, at:firebase.firestore.FieldValue.serverTimestamp()});
+    s.textContent = '✅ চালু হয়েছে';
+  } catch(e) { s.textContent = e.message; }
+};
+</script>
